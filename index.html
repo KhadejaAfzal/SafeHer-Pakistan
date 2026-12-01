@@ -214,7 +214,8 @@
         const mapsUrl = `https://google.com/maps?q=${lat},${lon}`;
         const msg = encodeURIComponent(`🚨 SOS EMERGENCY! I am in danger and need immediate help. My live location: ${mapsUrl}`);
         mapLink.href = mapsUrl;
-        waLink.href = `https://wa.me{msg}`;
+        waLink.href = "https://api.whatsapp.com/send?text=" + msg;
+
 
         if (isUrdu) {
           text.innerHTML = `<strong>قریبی مددگاروں کو الرٹ بھیج دیا گیا ہے!</strong><br>مقام: ${lat.toFixed(4)}, ${lon.toFixed(4)} ${isDemo ? "(ڈیمو لوکیشن)" : ""}`;
