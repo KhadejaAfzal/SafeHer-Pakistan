@@ -212,7 +212,9 @@
 
       function showLocation(lat, lon, isDemo) {
         const mapsUrl = `https://google.com/maps?q=${lat},${lon}`;
-        const msg = encodeURIComponent(`🚨 SOS EMERGENCY! I am in danger and need immediate help. My live location: ${mapsUrl}`);
+       const rawMsg = isUrdu ? `🚨 ہنگامی SOS! میں خطرے میں ہوں اور مجھے فوری مدد کی ضرورت ہے۔ میری لائیو لوکیشن: ${mapsUrl}` : `🚨 SOS EMERGENCY! I am in danger and need immediate help. My live location: ${mapsUrl}`;
+const msg = encodeURIComponent(rawMsg);
+
         mapLink.href = mapsUrl;
         waLink.href = "https://api.whatsapp.com/send?text=" + msg;
 
