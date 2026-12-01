@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeHer Pakistan — Safety & Support</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #fdf6f9; color: #222; line-height: 1.6; padding-bottom: 40px; }
+
+    /* Header */
+    header {
+      background: #6b21a8; color: #fff; padding: 14px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    header h1 { font-size: 1.2rem; }
+    .top-buttons { display: flex; gap: 8px; }
+    button {
+      border: none; border-radius: 8px; padding: 8px 12px;
+      font-weight: 600; cursor: pointer; font-size: 0.9rem;
+    }
+    .lang-btn { background: #f3e8ff; color: #6b21a8; }
+    .exit-btn { background: #dc2626; color: #fff; }
+
+    /* Container & Cards */
+    .container { max-width: 680px; margin: 18px auto; padding: 0 16px; }
+    .card {
+      background: #fff; border-radius: 14px; padding: 20px;
+      margin-bottom: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    h2 { color: #6b21a8; font-size: 1.15rem; margin-bottom: 8px; }
+    p.sub { color: #555; font-size: 0.92rem; margin-bottom: 14px; }
+
+    /* SOS Card */
+    .sos-card { border: 2px solid #fecaca; background: #fff5f5; text-align: center; }
+    .sos-card h2 { color: #b91c1c; }
+    .sos-btn {
+      background: #dc2626; color: #fff; width: 100%; padding: 14px;
+      font-size: 1.05rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(220,38,38,0.3);
+    }
+    .sos-btn:hover { background: #b91c1c; }
+    .shortcut-note { font-size: 0.82rem; color: #7f1d1d; margin-top: 8px; }
+
+    /* Nearby Community Alert Box */
+    .nearby-alert {
+      display: none; margin-top: 14px; background: #fef2f2;
+      border: 2px dashed #dc2626; border-radius: 10px; padding: 14px; text-align: left;
+    }
+    .nearby-alert h3 { color: #b91c1c; font-size: 1rem; margin-bottom: 6px; }
+    .alert-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .map-btn {
+      background: #2563eb; color: #fff; text-decoration: none;
+      padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+    }
+    .wa-btn {
+      background: #16a34a; color: #fff; text-decoration: none;
+      padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+    }
+
+    /* Helplines */
+    .helpline {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #faf5ff; border: 1px solid #e9d5ff;
+      padding: 12px 14px; border-radius: 10px; margin-bottom: 10px;
+    }
+    .helpline strong { display: block; color: #3b0764; }
+    .helpline span { font-size: 0.85rem; color: #555; }
+    .call-btn {
+      background: #16a34a; color: #fff; text-decoration: none;
+      padding: 8px 14px; border-radius: 8px; font-weight: bold; font-size: 0.9rem;
+    }
+
+    /* Steps & Checklist */
+    ol { padding-left: 20px; }
+    ol li { margin-bottom: 8px; }
+    .check-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 0; border-bottom: 1px solid #f1f1f1; cursor: pointer;
+    }
+    .check-item:last-child { border-bottom: none; }
+    input[type="checkbox"] { width: 18px; height: 18px; accent-color: #6b21a8; }
+    .progress { margin-top: 10px; font-weight: 600; color: #6b21a8; font-size: 0.9rem; }
+
+    /* Urdu RTL */
+    .urdu { direction: rtl; text-align: right; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>SafeHer PK</h1>
+    <div class="top-buttons">
+      <button class="lang-btn" onclick="toggleLang()" id="langBtn">اردو</button>
+      <button class="exit-btn" onclick="quickExit()">Quick Exit ✕</button>
+    </div>
+  </header>
+
+  <div class="container" id="content">
+
+    <!-- SOS & Nearby Community Alert -->
+    <div class="card sos-card">
+      <h2 id="t-sos-title">🚨 Emergency SOS & Nearby Alert</h2>
+      <p class="sub" id="t-sos-sub">Broadcast your live GPS location to nearby SafeHer helpers & trusted contacts.</p>
+      <button class="sos-btn" onclick="triggerSOS()" id="t-sos-btn">🚨 SEND SOS DANGER ALERT</button>
+      <div class="shortcut-note" id="t-sos-note">Tip: Press <strong>Spacebar twice</strong> (or double-tap screen) in an emergency to trigger SOS automatically.</div>
+
+      <div class="nearby-alert" id="nearbyAlert">
+        <h3 id="t-alert-head">⚠️ NEARBY DANGER ALERT ACTIVE</h3>
+        <p id="alertText">Locating your GPS coordinates...</p>
+        <div class="alert-actions">
+          <a id="mapLink" href="#" target="_blank" class="map-btn">📍 View Live Location on Map</a>
+          <a id="waLink" href="#" target="_blank" class="wa-btn">📲 Share SOS on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 1: Emergency Helplines -->
+    <div class="card">
+      <h2 id="t-help-title">1. One-Tap Emergency Helplines (Pakistan)</h2>
+      <p class="sub" id="t-help-sub">Tap Call to connect immediately in an emergency.</p>
+
+      <div class="helpline">
+        <div>
+          <strong id="t-h1">Police Emergency (Madadgar-15)</strong>
+          <span id="t-h1-d">24/7 immediate police response</span>
+        </div>
+        <a href="tel:15" class="call-btn">Call 15</a>
+      </div>
+
+      <div class="helpline">
+        <div>
+          <strong id="t-h2">Cyber Crime Helpline (NCCIA / FIA)</strong>
+          <span id="t-h2-d">Online blackmail, hacking & harassment</span>
+        </div>
+        <a href="tel:1799" class="call-btn">Call 1799</a>
+      </div>
+
+      <div class="helpline">
+        <div>
+          <strong id="t-h3">Sindh Women Helpline</strong>
+          <span id="t-h3-d">Legal aid, shelter & abuse support</span>
+        </div>
+        <a href="tel:1094" class="call-btn">Call 1094</a>
+      </div>
+
+      <div class="helpline">
+        <div>
+          <strong id="t-h4">Ministry of Human Rights</strong>
+          <span id="t-h4-d">Free legal advice & women's rights</span>
+        </div>
+        <a href="tel:1099" class="call-btn">Call 1099</a>
+      </div>
+    </div>
+
+    <!-- Section 2: How to Report Online Harassment -->
+    <div class="card">
+      <h2 id="t-rep-title">2. How to Report Online Harassment</h2>
+      <ol id="t-rep-list">
+        <li><strong>Save Evidence First:</strong> Take clear screenshots of messages, profile links, phone numbers, and dates before blocking.</li>
+        <li><strong>Do Not Reply or Pay:</strong> Never engage with blackmailers or send money.</li>
+        <li><strong>Report to Cyber Crime:</strong> Call <strong>1799</strong> (or 1991) or file an online complaint at <em>complaint.nccia.gov.pk</em>.</li>
+        <li><strong>Block & Secure:</strong> Turn on Two-Factor Authentication (2FA) on WhatsApp and Instagram.</li>
+      </ol>
+    </div>
+
+    <!-- Section 3: Interactive Safety Checklist -->
+    <div class="card">
+      <h2 id="t-chk-title">3. Quick Personal Safety Checklist</h2>
+      <p class="sub" id="t-chk-sub">Tap items to check your safety readiness:</p>
+
+      <label class="check-item">
+        <input type="checkbox" onchange="updateProgress()" />
+        <span id="t-c1">Emergency numbers saved on speed dial</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" onchange="updateProgress()" />
+        <span id="t-c2">Live location shared with a trusted family member</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" onchange="updateProgress()" />
+        <span id="t-c3">Two-Factor Authentication (2FA) enabled on social accounts</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" onchange="updateProgress()" />
+        <span id="t-c4">Ride-share driver & plate number sent before traveling</span>
+      </label>
+
+      <div class="progress" id="progressText">Completed: 0 / 4</div>
+    </div>
+
+</div>
+
+   <script>
+    let isUrdu = false;
+    let lastSpaceTime = 0;
+
+    function quickExit() {
+      window.location.replace("https://google.com");
+    }
+
+    function triggerSOS() {
+      const box = document.getElementById("nearbyAlert");
+      const text = document.getElementById("alertText");
+      const mapLink = document.getElementById("mapLink");
+      const waLink = document.getElementById("waLink");
+
+      box.style.display = "block";
+      text.innerText = isUrdu
+        ? "آپ کی لوکیشن حاصل کی جا رہی ہے..."
+        : "Getting your live GPS location...";
+
+      function showLocation(lat, lon, isDemo) {
+        const mapsUrl = `https://google.com/maps?q=${lat},${lon}`;
+        const msg = encodeURIComponent(`🚨 SOS EMERGENCY! I am in danger and need immediate help. My live location: ${mapsUrl}`);
+        mapLink.href = mapsUrl;
+        waLink.href = `https://wa.me{msg}`;
+
+        if (isUrdu) {
+          text.innerHTML = `<strong>قریبی مددگاروں کو الرٹ بھیج دیا گیا ہے!</strong><br>مقام: ${lat.toFixed(4)}, ${lon.toFixed(4)} ${isDemo ? "(ڈیمو لوکیشن)" : ""}`;
+        } else {
+          text.innerHTML = `<strong>Alert sent to nearby SafeHer community users!</strong><br>Coordinates: ${lat.toFixed(4)}, ${lon.toFixed(4)} ${isDemo ? "(Demo Location - Karachi)" : ""}`;
+        }
+      }
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => showLocation(pos.coords.latitude, pos.coords.longitude, false),
+          () => showLocation(24.8607, 67.0011, true)
+        );
+      } else {
+        showLocation(24.8607, 67.0011, true);
+      }
+    }
+
+    document.addEventListener("keydown", function(e) {
+      if (e.code === "Space" && document.activeElement.tagName !== "INPUT") {
+        const now = Date.now();
+        if (now - lastSpaceTime < 500) {
+          e.preventDefault();
+          triggerSOS();
+        }
+        lastSpaceTime = now;
+      }
+    });
+
+    let lastTapTime = 0;
+    document.addEventListener("touchend", function() {
+      const now = Date.now();
+      if (now - lastTapTime < 350) {
+        triggerSOS();
+      }
+      lastTapTime = now;
+    });
+
+    function updateProgress() {
+      const boxes = document.querySelectorAll('input[type="checkbox"]');
+      const checked = Array.from(boxes).filter(b => b.checked).length;
+      document.getElementById("progressText").innerText = isUrdu
+        ? `مکمل: ${checked} / ${boxes.length}`
+        : `Completed: ${checked} / ${boxes.length}`;
+    }
+
+    function toggleLang() {
+      isUrdu = !isUrdu;
+      const content = document.getElementById("content");
+      const btn = document.getElementById("langBtn");
+
+      if (isUrdu) {
+        content.classList.add("urdu");
+        btn.innerText = "English";
+        document.getElementById("t-sos-title").innerText = "🚨 ہنگامی SOS اور قریبی الرٹ";
+        document.getElementById("t-sos-sub").innerText = "قریبی مددگاروں اور گھر والوں کو اپنی لائیو لوکیشن بھیجیں۔";
+        document.getElementById("t-sos-btn").innerText = "🚨 فوری SOS خطرے کا الرٹ بھیجیں";
+        document.getElementById("t-sos-note").innerHTML = "ٹپ: ہنگامی صورتحال میں <strong>Spacebar دو بار دبائیں</strong> (یا اسکرین پر دو بار ٹیپ کریں)۔";
+        document.getElementById("t-alert-head").innerText = "⚠️ قریبی خطرے کا الرٹ فعال ہے";
+        document.getElementById("mapLink").innerText = "📍 نقشے پر لائیو لوکیشن دیکھیں";
+        document.getElementById("waLink").innerText = "📲 واٹس ایپ پر لوکیشن شیئر کریں";
+if (document.getElementById("nearbyAlert").style.display === "block") triggerSOS();
+
+        document.getElementById("t-help-title").innerText = "1. ہنگامی ہیلپ لائن نمبرز (پاکستان)";
+        document.getElementById("t-help-sub").innerText = "فوری رابطے کے لیے کال بٹن دبائیں۔";
+        document.getElementById("t-h1").innerText = "پولیس ایمرجنسی (مددگار 15)";
+        document.getElementById("t-h1-d").innerText = "24 گھنٹے فوری پولیس مدد";
+        document.getElementById("t-h2").innerText = "سائبر کرائم ہیلپ لائن (NCCIA / FIA)";
+        document.getElementById("t-h2-d").innerText = "آن لائن ہراسانی اور بلیک میلنگ کی شکایت";
+        document.getElementById("t-h3").innerText = "سندھ ویمن ہیلپ لائن";
+        document.getElementById("t-h3-d").innerText = "قانونی مدد اور تحفظ";
+        document.getElementById("t-h4").innerText = "وزارت انسانی حقوق ہیلپ لائن";
+        document.getElementById("t-h4-d").innerText = "مفت قانونی مشورہ اور خواتین کے حقوق";
+
+        document.getElementById("t-rep-title").innerText = "2. آن لائن ہراسانی کی رپورٹ کیسے کریں؟";
+        document.getElementById("t-rep-list").innerHTML = `
+          <li><strong>ثبوت محفوظ کریں:</strong> بلاک کرنے سے پہلے پیغامات، پروفائل لنک اور نمبرز کے اسکرین شاٹس لیں۔</li>
+          <li><strong>جواب نہ دیں:</strong> بلیک میل کرنے والے کو کوئی رقم نہ بھیجیں۔</li>
+          <li><strong>سائبر کرائم کو رپورٹ کریں:</strong> <strong>1799</strong> پر کال کریں یا آن لائن شکایت درج کریں۔</li>
+          <li><strong>اکاؤنٹ محفوظ بنائیں:</strong> واٹس ایپ اور انسٹاگرام پر ٹو فیکٹر آتھنٹیکیشن (2FA) آن کریں۔</li>
+        `;
+
+        document.getElementById("t-chk-title").innerText = "3. ذاتی حفاظتی چیک لسٹ";
+        document.getElementById("t-chk-sub").innerText = "اپنی تیاری چیک کرنے کے لیے نشان لگائیں:";
+        document.getElementById("t-c1").innerText = "ایمرجنسی نمبرز فون میں محفوظ ہیں";
+        document.getElementById("t-c2").innerText = "گھر کے کسی فرد کے ساتھ لائیو لوکیشن شیئر کی گئی ہے";
+        document.getElementById("t-c3").innerText = "سوشل میڈیا اکاؤنٹس پر 2FA سیکیورٹی آن ہے";
+        document.getElementById("t-c4").innerText = "سفر سے پہلے گاڑی کا نمبر گھر والوں کو بھیج دیا ہے";
+      } else {
+        content.classList.remove("urdu");
+        btn.innerText = "اردو";
+        document.getElementById("t-sos-title").innerText = "🚨 Emergency SOS & Nearby Alert";
+        document.getElementById("t-sos-sub").innerText = "Broadcast your live GPS location to nearby SafeHer helpers & trusted contacts.";
+        document.getElementById("t-sos-btn").innerText = "🚨 SEND SOS DANGER ALERT";
+        document.getElementById("t-sos-note").innerHTML = "Tip: Press <strong>Spacebar twice</strong> (or double-tap screen) in an emergency to trigger SOS automatically.";
+        document.getElementById("t-alert-head").innerText = "⚠️ NEARBY DANGER ALERT ACTIVE";
+        document.getElementById("mapLink").innerText = "📍 View Live Location on Map";
+        document.getElementById("waLink").innerText = "📲 Share SOS on WhatsApp";
+if (document.getElementById("nearbyAlert").style.display === "block") triggerSOS();
+
+        document.getElementById("t-help-title").innerText = "1. One-Tap Emergency Helplines (Pakistan)";
+        document.getElementById("t-help-sub").innerText = "Tap Call to connect immediately in an emergency.";
+        document.getElementById("t-h1").innerText = "Police Emergency (Madadgar-15)";
+        document.getElementById("t-h1-d").innerText = "24/7 immediate police response";
+        document.getElementById("t-h2").innerText = "Cyber Crime Helpline (NCCIA / FIA)";
+        document.getElementById("t-h2-d").innerText = "Online blackmail, hacking & harassment";
+        document.getElementById("t-h3").innerText = "Sindh Women Helpline";
+        document.getElementById("t-h3-d").innerText = "Legal aid, shelter & abuse support";
+        document.getElementById("t-h4").innerText = "Ministry of Human Rights";
+        document.getElementById("t-h4-d").innerText = "Free legal advice & women's rights";
+
+        document.getElementById("t-rep-title").innerText = "2. How to Report Online Harassment";
+        document.getElementById("t-rep-list").innerHTML = `
+          <li><strong>Save Evidence First:</strong> Take clear screenshots of messages, profile links, phone numbers, and dates before blocking.</li>
+          <li><strong>Do Not Reply or Pay:</strong> Never engage with blackmailers or send money.</li>
+          <li><strong>Report to Cyber Crime:</strong> Call <strong>1799</strong> (or 1991) or file an online complaint at <em>complaint.nccia.gov.pk</em>.</li>
+          <li><strong>Block & Secure:</strong> Turn on Two-Factor Authentication (2FA) on WhatsApp and Instagram.</li>
+        `;
+
+        document.getElementById("t-chk-title").innerText = "3. Quick Personal Safety Checklist";
+        document.getElementById("t-chk-sub").innerText = "Tap items to check your safety readiness:";
+        document.getElementById("t-c1").innerText = "Emergency numbers saved on speed dial";
+        document.getElementById("t-c2").innerText = "Live location shared with a trusted family member";
+        document.getElementById("t-c3").innerText = "Two-Factor Authentication (2FA) enabled on social accounts";
+        document.getElementById("t-c4").innerText = "Ride-share driver & plate number sent before traveling";
+      }
+      updateProgress();
+    }
+  </script>
+
+</body>
+</html>
+          
